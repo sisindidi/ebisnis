@@ -764,7 +764,6 @@
                     <input
                         type="text"
                         id="nameInput"
-                        placeholder="Contoh: Budi / Cindy / Meja 05"
                         autocomplete="name"
                         class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-[#f15a29] focus:ring-3 focus:ring-orange-500/20 text-sm font-semibold text-slate-800 outline-hidden transition-all placeholder-slate-400"
                     >
