@@ -160,12 +160,6 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-16 lg:py-20 relative z-10">
             <div class="max-w-xl text-left space-y-5">
                 
-                <!-- Top Pill Badge -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200/80 text-blue-900 font-extrabold text-xs tracking-wide shadow-xs">
-                    <span class="w-2 h-2 rounded-full bg-[#f15a29] animate-pulse"></span>
-                    <span>Kantin Digital Universitas Esa Unggul</span>
-                </div>
-
                 <!-- Main Headline -->
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
                     Pesan Makanan Jadi Lebih Praktis <br>
