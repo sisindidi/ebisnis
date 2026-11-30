@@ -41,12 +41,12 @@
 
         /* NAVBAR DESKTOP */
         .navbar {
-            height: 70px;
+            height: 72px;
             background: white;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 7%;
+            padding: 0 max(32px, calc((100% - 1088px) / 2));
             box-shadow: 0 2px 10px rgba(0,0,0,.06);
             position: sticky;
             top: 0;
@@ -110,11 +110,12 @@
             border-color: #cbd5e1;
         }
 
-        /* DESKTOP CONTAINER (86% WIDTH PERSIS DI MENU) */
+        /* DESKTOP CONTAINER (SELARAS MAX-W-6XL DI HALAMAN LAIN) */
         .desktop-container {
-            width: 86%;
-            max-width: 1400px;
-            margin: 25px auto 60px auto;
+            width: 100%;
+            max-width: 1152px;
+            padding: 0 32px;
+            margin: 22px auto 50px auto;
             flex: 1;
         }
 
@@ -303,8 +304,8 @@
         /* 2-COLUMN DESKTOP GRID */
         .track-grid {
             display: grid;
-            grid-template-columns: 1fr 390px;
-            gap: 28px;
+            grid-template-columns: 1fr 350px;
+            gap: 22px;
             align-items: start;
         }
 
@@ -901,7 +902,8 @@
             }
 
             .desktop-container {
-                width: 92%;
+                width: 100%;
+                padding: 0 16px;
                 margin: 16px auto 40px auto;
             }
         }

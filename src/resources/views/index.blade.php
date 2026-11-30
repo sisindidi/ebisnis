@@ -88,20 +88,20 @@
          1. NAVBAR
     ======================================================== -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
             
             <!-- Logo & Brand (Identik Neon Sign Esa Corner Kampus) -->
             <a href="/" class="flex items-center gap-2 group shrink-0">
                 <div class="flex flex-col">
-                    <div class="flex items-center text-xl sm:text-[26px] font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
+                    <div class="flex items-center text-xl sm:text-2xl font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
                         <span>Esa</span>
                         <span class="ml-1 sm:ml-1.5 flex items-center">
                             <span>C</span>
-                            <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-7 sm:h-7 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
+                            <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-6 sm:h-6 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
                             <span>rner</span>
                         </span>
                     </div>
-                    <span class="text-[9px] sm:text-[11px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
+                    <span class="text-[9px] sm:text-[10.5px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
                         Kantin Kampus Terpadu
                     </span>
                 </div>
@@ -158,7 +158,7 @@
         <div class="absolute inset-x-0 bottom-0 h-24 pointer-events-none" style="background: linear-gradient(0deg, #f8fafc 0%, rgba(248, 250, 252, 0.8) 25%, rgba(234, 244, 255, 0.2) 60%, transparent 100%);"></div>
 
         <!-- Content Container: Left-aligned ("tulisannya taro di kiri") without any boxed container card ("tp jangan kotak2") -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-16 lg:py-20 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-16 lg:py-20 relative z-10">
             <div class="max-w-xl text-left space-y-5">
                 
                 <!-- Main Headline -->
@@ -199,7 +199,7 @@
          3. KATEGORI PILIHAN MAHASISWA
     ======================================================== -->
     <section id="kategori-section" class="py-6 sm:py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Search Bar (Positioned above Kategori section, centered) -->
             <div class="mb-8 sm:mb-10 max-w-2xl mx-auto -mt-6 sm:-mt-8 relative z-20">
@@ -236,7 +236,7 @@
          4. TITIK KANTIN KAMPUS TERPADU (OUTLETS)
     ======================================================== -->
     <section id="kantin-section" class="py-10 bg-slate-100/70 border-y border-slate-200/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                 <div>
@@ -317,7 +317,7 @@
                         onclick="openModal({{ $outlet->id }}, '{{ addslashes($outlet->name) }}')"
                     >
                         <!-- Card Image Frame -->
-                        <div class="relative w-full h-44 overflow-hidden bg-slate-100">
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                             <img 
                                 src="{{ $cardImg }}" 
                                 alt="{{ $outlet->name }}"
@@ -378,7 +378,7 @@
          (Catatan: Stan Kuliner Favorit dihilangkan sesuai permintaan user)
     ======================================================== -->
     <section id="menu-terlaris-section" class="py-12 sm:py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                 <div>
@@ -521,7 +521,7 @@
                         onclick="{{ ($item['is_available'] ?? true) ? "selectPopularItem({$item['outlet_id']}, '" . addslashes($item['outlet_name']) . "', '" . addslashes($item['name']) . "', {$item['price']})" : "alert('Maaf, menu {$item['name']} sedang habis di stan.')" }}"
                     >
                         <!-- Food Photo Frame -->
-                        <div class="relative w-full h-44 overflow-hidden bg-slate-100 cursor-pointer">
+                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100 cursor-pointer">
                             <img 
                                 src="{{ $item['image'] }}" 
                                 alt="{{ $item['name'] }}"
@@ -623,7 +623,7 @@
          6. FITUR KEUNGGULAN (KENAPA PESAN LEWAT KANTIN DIGITAL?)
     ======================================================== -->
     <section id="keunggulan-section" class="py-14 bg-white border-t border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <div class="text-center max-w-2xl mx-auto mb-12">
                 <span class="text-xs font-extrabold text-[#f15a29] tracking-wider uppercase bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
@@ -682,7 +682,7 @@
          7. BOTTOM CALL TO ACTION BANNER (Biru #EAF4FF)
     ======================================================== -->
     <section class="py-10 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div style="background-color: #EAF4FF;" class="rounded-3xl p-8 sm:p-12 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 border border-blue-200/80">
                 <div class="max-w-xl text-center md:text-left">
                     <h3 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
@@ -712,7 +712,7 @@
          8. FOOTER
     ======================================================== -->
     <footer class="bg-white border-t border-slate-200/80 py-10 text-slate-500 text-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2 font-bold text-slate-800 text-sm">
                 <span>Esa<span class="text-[#f15a29]">Corner</span></span>
                 <span class="text-slate-300">•</span>

@@ -88,21 +88,21 @@
          1. TOP NAVBAR
     ======================================================== -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
             
             <!-- Logo & Campus Subtitle (Identik Neon Sign Esa Corner Kampus) -->
             <div class="flex items-center gap-3 shrink-0">
                 <a href="/" class="flex items-center gap-2 group">
                     <div class="flex flex-col">
-                        <div class="flex items-center text-xl sm:text-[26px] font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
+                        <div class="flex items-center text-xl sm:text-2xl font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
                             <span>Esa</span>
                             <span class="ml-1 sm:ml-1.5 flex items-center">
                                 <span>C</span>
-                                <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-7 sm:h-7 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
+                                <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-6 sm:h-6 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
                                 <span>rner</span>
                             </span>
                         </div>
-                        <span class="text-[9px] sm:text-[11px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
+                        <span class="text-[9px] sm:text-[10.5px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
                             Kantin Kampus Terpadu
                         </span>
                     </div>
@@ -137,7 +137,7 @@
     <!-- ========================================================
          MAIN PAGE CONTAINER
     ======================================================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 space-y-8">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-28 sm:pb-32 space-y-5 sm:space-y-6">
 
         @php
             // Konfigurasi visual outlet
@@ -202,14 +202,14 @@
         <!-- ========================================================
              2. OUTLET PROFILE HEADER CARD
         ======================================================== -->
-        <section style="background-color: #EAF4FF;" class="rounded-3xl border border-blue-200/80 shadow-xs p-5 sm:p-7 relative overflow-hidden">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <section style="background-color: #EAF4FF;" class="rounded-3xl border border-blue-200/80 shadow-xs p-4 sm:p-6 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
                 
                 <!-- Left: Photo & Stan Identity -->
-                <div class="flex items-start sm:items-center gap-4 sm:gap-6">
+                <div class="flex items-start sm:items-center gap-3.5 sm:gap-5">
                     
                     <!-- Outlet Thumbnail -->
-                    <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white shrink-0 border border-blue-200/80 shadow-inner">
+                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-white shrink-0 border border-blue-200/80 shadow-inner">
                         <img 
                             src="{{ $bannerPhoto }}" 
                             alt="{{ $outletName }}" 
@@ -224,14 +224,14 @@
                     <!-- Outlet Info -->
                     <div>
                         <!-- Badges Row -->
-                        <div class="flex items-center gap-2 flex-wrap mb-2">
+                        <div class="flex items-center gap-2 flex-wrap mb-1.5">
                             <span class="bg-white/90 text-blue-700 text-xs font-black px-2.5 py-0.5 rounded-lg border border-blue-200/60 shadow-2xs">
                                 {{ $currMeta['stanCode'] }}
                             </span>
                         </div>
 
                         <!-- Main Heading -->
-                        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">
                             {{ $outletName }}
                         </h1>
 
@@ -484,9 +484,9 @@
             </div>
 
             <!-- Layout Menu Penuh (Panjang Kebawah) -->
-            <div class="w-full space-y-10">
+            <div class="w-full space-y-8">
                 
-                <div class="space-y-10">
+                <div class="space-y-8">
                     
                     @php
                         $categorized = [];
@@ -540,7 +540,7 @@
                                         data-cat="makanan"
                                         data-available="{{ $item['is_available'] ? '1' : '0' }}"
                                     >
-                                        <div class="relative w-full h-40 overflow-hidden bg-slate-100">
+                                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                                             <img 
                                                 src="{{ $item['image'] }}" 
                                                 alt="{{ $item['name'] }}"
@@ -561,7 +561,7 @@
                                                 <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-[#f15a29] transition-colors leading-snug">
                                                     {{ $item['name'] }}
                                                 </h4>
-                                                <p class="text-xs text-slate-500 line-clamp-2 mt-1 font-normal leading-relaxed">
+                                                <p class="text-xs text-slate-500 line-clamp-2 min-h-[2.25rem] mt-1 font-normal leading-relaxed">
                                                     {{ $item['description'] }}
                                                 </p>
                                             </div>
@@ -645,7 +645,7 @@
                                         data-cat="minuman"
                                         data-available="{{ $item['is_available'] ? '1' : '0' }}"
                                     >
-                                        <div class="relative w-full h-36 overflow-hidden bg-slate-100">
+                                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                                             <img 
                                                 src="{{ $item['image'] }}" 
                                                 alt="{{ $item['name'] }}"
@@ -666,7 +666,7 @@
                                                 <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-[#f15a29] transition-colors leading-snug">
                                                     {{ $item['name'] }}
                                                 </h4>
-                                                <p class="text-xs text-slate-500 line-clamp-1 mt-1 font-normal">
+                                                <p class="text-xs text-slate-500 line-clamp-2 min-h-[2.25rem] mt-1 font-normal leading-relaxed">
                                                     {{ $item['description'] }}
                                                 </p>
                                             </div>
@@ -750,7 +750,7 @@
                                         data-cat="cemilan"
                                         data-available="{{ $item['is_available'] ? '1' : '0' }}"
                                     >
-                                        <div class="relative w-full h-36 overflow-hidden bg-slate-100">
+                                        <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                                             <img 
                                                 src="{{ $item['image'] }}" 
                                                 alt="{{ $item['name'] }}"
@@ -771,7 +771,7 @@
                                                 <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-[#f15a29] transition-colors leading-snug">
                                                     {{ $item['name'] }}
                                                 </h4>
-                                                <p class="text-xs text-slate-500 line-clamp-1 mt-1 font-normal">
+                                                <p class="text-xs text-slate-500 line-clamp-2 min-h-[2.25rem] mt-1 font-normal leading-relaxed">
                                                     {{ $item['description'] }}
                                                 </p>
                                             </div>
@@ -824,8 +824,8 @@
             </div>
 
             <!-- Sticky Floating Bottom Cart Bar (Menggantikan Sidebar) -->
-            <div id="bottomCartBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl py-2.5 sm:py-3 px-3 sm:px-8 transition-all">
-                <div class="max-w-7xl mx-auto flex items-center justify-between gap-2.5 sm:gap-4">
+            <div id="bottomCartBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl py-2.5 sm:py-3 transition-all">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
                     <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-orange-50 text-[#f15a29] border border-orange-200/80 flex items-center justify-center shrink-0 shadow-2xs">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#f15a29]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -873,7 +873,7 @@
          7. FOOTER
     ======================================================== -->
     <footer class="bg-white border-t border-slate-200/80 py-8 text-slate-500 text-xs mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2 font-bold text-slate-800">
                 <span>Esa<span class="text-[#f15a29]">Corner</span></span>
                 <span class="text-slate-300">•</span>

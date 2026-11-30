@@ -37,7 +37,7 @@
          1. NAVBAR / HEADER
     ======================================================== -->
     <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[64px] sm:h-20 py-2.5 sm:py-0 flex items-center justify-between gap-2">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <a href="/menu/{{ $outletId }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base sm:text-lg font-black transition-all cursor-pointer shadow-xs shrink-0" title="Kembali ke Menu">
                     &larr;
@@ -76,7 +76,7 @@
     <!-- ========================================================
          2. MAIN PAYMENT PAGE CONTENT
     ======================================================== -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
 
         <!-- Top Notice Banner (Biru #EAF4FF Selaras Info Kantin) -->
         <div style="background-color: #EAF4FF;" class="rounded-3xl p-4 sm:p-5 border border-blue-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -161,8 +161,8 @@
                     </div>
 
                     <!-- GAMBAR QRIS DINAMIS (BISA LANGSUNG DI-SCAN KAMERA HP & LANGSUNG BUKA MIDTRANS) -->
-                    <div class="py-2 flex flex-col items-center">
-                        <div class="p-3 sm:p-4 bg-white rounded-3xl border-2 border-orange-500/25 shadow-lg shadow-orange-500/10 max-w-[320px] sm:max-w-[340px] w-full min-h-[300px] flex items-center justify-center relative">
+                    <div class="py-1 flex flex-col items-center">
+                        <div class="p-3 sm:p-4 bg-white rounded-3xl border-2 border-orange-500/25 shadow-lg shadow-orange-500/10 max-w-[260px] sm:max-w-[300px] w-full min-h-[240px] sm:min-h-[270px] flex items-center justify-center relative">
                             <!-- Loading Spinner while generating QR -->
                             <div id="qrLoadingSpinner" class="flex flex-col items-center gap-2 py-10">
                                 <div class="w-10 h-10 border-4 border-orange-200 border-t-[#f15a29] rounded-full animate-spin"></div>
