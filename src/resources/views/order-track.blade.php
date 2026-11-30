@@ -26,6 +26,11 @@
             --bg-body: #f5f6fa;
         }
 
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
         body {
             background-color: var(--bg-body);
             color: var(--dark);
@@ -202,12 +207,14 @@
             align-items: center;
             gap: 10px;
             flex: 1;
-            min-width: 320px;
+            min-width: 0;
+            width: 100%;
         }
 
         .search-input-box {
             position: relative;
             flex: 1;
+            min-width: 0;
         }
 
         .search-input-box input {
@@ -252,6 +259,8 @@
             align-items: center;
             gap: 6px;
             text-decoration: none;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .btn-main-orange:hover {
@@ -850,22 +859,196 @@
             margin: 0 auto 20px;
             line-height: 1.5;
         }
+
+        @media (max-width: 1080px) {
+            .right-col {
+                position: static;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .navbar {
+                height: auto;
+                min-height: 62px;
+                padding: 10px 16px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .logo-title {
+                font-size: 19px !important;
+            }
+
+            .logo-o-img {
+                width: 19px !important;
+                height: 19px !important;
+            }
+
+            .logo-sub {
+                font-size: 8.5px !important;
+                white-space: nowrap;
+            }
+
+            .nav-center-menu {
+                gap: 4px;
+                flex-wrap: nowrap;
+            }
+
+            .nav-center-menu a {
+                font-size: 11.5px;
+                padding: 5px 8px;
+                white-space: nowrap;
+            }
+
+            .desktop-container {
+                width: 92%;
+                margin: 16px auto 40px auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .search-bar-wrap {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+
+            .search-input-box input {
+                padding: 10px 12px 10px 36px;
+                font-size: 13px;
+            }
+
+            .search-input-box .icon {
+                left: 11px;
+                font-size: 14px;
+            }
+
+            .btn-main-orange {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .status-hero-card {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+
+            .status-avatar {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+                border-radius: 12px;
+            }
+
+            .status-meta h2 {
+                font-size: 15px;
+            }
+
+            .status-meta p {
+                font-size: 12px;
+            }
+
+            .stepper-card {
+                padding: 20px 12px;
+            }
+
+            .stepper-header-title {
+                margin-bottom: 18px;
+                font-size: 12px;
+            }
+
+            .step-icon-circle {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+                border-width: 2.5px;
+                margin-bottom: 8px;
+            }
+
+            .stepper-line-bg,
+            .stepper-line-fill {
+                top: 18px;
+            }
+
+            .step-title-txt {
+                font-size: 11px;
+                line-height: 1.25;
+            }
+
+            .step-desc-txt {
+                font-size: 9.5px;
+                line-height: 1.25;
+                padding: 0 2px;
+            }
+
+            .items-header,
+            .item-row {
+                padding: 14px 16px;
+                gap: 10px;
+            }
+
+            .item-info-left {
+                min-width: 0;
+                gap: 10px;
+            }
+
+            .item-text-title {
+                font-size: 14px;
+            }
+
+            .item-price-sub {
+                flex-shrink: 0;
+                white-space: nowrap;
+                font-size: 14px;
+            }
+
+            .info-card-desktop {
+                padding: 16px;
+                gap: 12px;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-box-val {
+                font-size: 13.5px;
+                overflow-wrap: anywhere;
+            }
+
+            .ticket-card,
+            .payment-summary-card {
+                padding: 18px 16px;
+            }
+
+            .ticket-code {
+                font-size: 22px;
+            }
+
+            .summary-total-line strong {
+                font-size: 19px;
+            }
+
+            .state-feedback-card {
+                padding: 40px 20px;
+            }
+
+            .state-title-big {
+                font-size: 18px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <!-- DESKTOP NAVBAR -->
 <nav class="navbar">
-    <a href="{{ url('/') }}" class="logo" style="text-decoration: none; display: flex; flex-direction: column; line-height: 1; color: #0066B3;">
-        <div style="display: flex; align-items: center; font-weight: 900; font-size: 25px; letter-spacing: -0.02em; color: #0066B3; text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
+    <a href="{{ url('/') }}" class="logo" style="text-decoration: none; display: flex; flex-direction: column; line-height: 1; color: #0066B3; flex-shrink: 0;">
+        <div class="logo-title" style="display: flex; align-items: center; font-weight: 900; font-size: 25px; letter-spacing: -0.02em; color: #0066B3; text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
             <span>Esa</span>
             <span style="margin-left: 6px; display: inline-flex; align-items: center;">
                 <span>C</span>
-                <img src="{{ asset('images/esa-logo.png') }}" alt="o" style="width: 26px; height: 26px; object-fit: contain; display: inline-block; margin: 0 2px -2px 2px;">
+                <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="logo-o-img" style="width: 26px; height: 26px; object-fit: contain; display: inline-block; margin: 0 2px -2px 2px;">
                 <span>rner</span>
             </span>
         </div>
-        <span style="font-size: 10.5px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px;">
+        <span class="logo-sub" style="font-size: 10.5px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px;">
             Kantin Kampus Terpadu
         </span>
     </a>

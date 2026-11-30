@@ -43,6 +43,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #f8fafc;
             color: #0f172a;
+            overflow-x: hidden;
         }
 
         .font-handwriting {
@@ -87,20 +88,20 @@
          1. NAVBAR
     ======================================================== -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             
             <!-- Logo & Brand (Identik Neon Sign Esa Corner Kampus) -->
-            <a href="/" class="flex items-center gap-2 group">
+            <a href="/" class="flex items-center gap-2 group shrink-0">
                 <div class="flex flex-col">
-                    <div class="flex items-center text-2xl sm:text-[26px] font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
+                    <div class="flex items-center text-xl sm:text-[26px] font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
                         <span>Esa</span>
-                        <span class="ml-1.5 flex items-center">
+                        <span class="ml-1 sm:ml-1.5 flex items-center">
                             <span>C</span>
-                            <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-6 h-6 sm:w-7 sm:h-7 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
+                            <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-7 sm:h-7 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
                             <span>rner</span>
                         </span>
                     </div>
-                    <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 tracking-wider uppercase block mt-1">
+                    <span class="text-[9px] sm:text-[11px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
                         Kantin Kampus Terpadu
                     </span>
                 </div>
@@ -116,12 +117,12 @@
             </nav>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Cek Status Pesanan Button -->
                 <button 
                     type="button" 
                     onclick="openTrackModal()" 
-                    class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#ea580c] font-bold text-xs sm:text-sm border border-orange-200/80 transition-all shadow-xs"
+                    class="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#ea580c] font-bold text-xs sm:text-sm border border-orange-200/80 transition-all shadow-xs whitespace-nowrap shrink-0"
                 >
                     <svg class="w-4 h-4 text-[#ea580c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
@@ -879,12 +880,12 @@
                         type="text" 
                         id="homeOrderInput" 
                         placeholder="Contoh: ORD-RYRMPR" 
-                        class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-xs font-black uppercase text-slate-800 tracking-wider focus:outline-hidden focus:border-[#f15a29]"
+                        class="min-w-0 flex-1 px-3.5 sm:px-4 py-3 rounded-xl border border-slate-300 text-xs font-black uppercase text-slate-800 tracking-wider focus:outline-hidden focus:border-[#f15a29]"
                     >
                     <button 
                         type="button" 
                         onclick="submitHomeTrack()" 
-                        class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+                        class="px-4 sm:px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors shrink-0 whitespace-nowrap"
                     >
                         Lacak
                     </button>

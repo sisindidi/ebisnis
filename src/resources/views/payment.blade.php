@@ -16,6 +16,7 @@
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #f8fafc;
+            overflow-x: hidden;
         }
     </style>
 </head>
@@ -36,22 +37,22 @@
          1. NAVBAR / HEADER
     ======================================================== -->
     <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="/menu/{{ $outletId }}" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg font-black transition-all cursor-pointer shadow-xs" title="Kembali ke Menu">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[64px] sm:h-20 py-2.5 sm:py-0 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <a href="/menu/{{ $outletId }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base sm:text-lg font-black transition-all cursor-pointer shadow-xs shrink-0" title="Kembali ke Menu">
                     &larr;
                 </a>
-                <a href="/" class="flex items-center gap-2 group">
+                <a href="/" class="flex items-center gap-2 group shrink-0">
                     <div class="flex flex-col">
-                        <div class="flex items-center text-xl sm:text-2xl font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
+                        <div class="flex items-center text-lg sm:text-2xl font-black tracking-tight leading-none text-[#0066B3] group-hover:opacity-90 transition-opacity" style="text-shadow: 0 2px 8px rgba(0, 102, 179, 0.2);">
                             <span>Esa</span>
-                            <span class="ml-1.5 flex items-center">
+                            <span class="ml-1 sm:ml-1.5 flex items-center">
                                 <span>C</span>
-                                <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-5 h-5 sm:w-6 sm:h-6 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
+                                <img src="{{ asset('images/esa-logo.png') }}" alt="o" class="w-4 h-4 sm:w-6 sm:h-6 object-contain inline-block mx-0.5 -mt-0.5 drop-shadow-xs">
                                 <span>rner</span>
                             </span>
                         </div>
-                        <span class="text-[10px] font-bold text-slate-500 tracking-wider uppercase block mt-1">
+                        <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 tracking-wider uppercase block mt-1 whitespace-nowrap">
                             Kantin Kampus
                         </span>
                     </div>
@@ -59,12 +60,12 @@
             </div>
 
             <!-- Right: Sesi & Back Link -->
-            <div class="flex items-center gap-3">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 text-[#f15a29] font-bold text-xs border border-orange-200/80">
-                    <span class="w-2 h-2 rounded-full bg-[#f15a29] animate-pulse"></span>
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <div class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 text-[#f15a29] font-bold text-xs border border-orange-200/80 whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-[#f15a29] animate-pulse shrink-0"></span>
                     <span>QRIS Bank Indonesia Aktif</span>
                 </div>
-                <a href="/menu/{{ $outletId }}" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 underline underline-offset-4">
+                <a href="/menu/{{ $outletId }}" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 underline underline-offset-4 whitespace-nowrap shrink-0">
                     Ubah Pesanan
                 </a>
             </div>
@@ -127,10 +128,10 @@
             <!-- LEFT COLUMN: QRIS CODE DISPLAY (PROMINENT CENTERPIECE) (lg:col-span-7) -->
             <div class="lg:col-span-7 space-y-5">
                 
-                <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5 text-center">
+                <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-8 shadow-xs space-y-5 text-center">
                     
                     <!-- QRIS & GPN Official Header -->
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
                         <div class="flex items-center gap-2.5">
                             <span class="bg-[#0f172a] text-white text-xs font-black px-2.5 py-1 rounded-md tracking-wider">
                                 QRIS
@@ -211,9 +212,9 @@
             <div class="lg:col-span-5 space-y-5">
                 
                 <!-- Order Detail Summary Card -->
-                <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
+                <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-7 shadow-xs space-y-5">
                     
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
                         <div class="flex items-center gap-2">
                             <span class="text-lg">📋</span>
                             <h2 class="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider">
