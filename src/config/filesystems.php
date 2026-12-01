@@ -49,7 +49,7 @@ return [
 
         'db' => [
             'driver' => 'db',
-            'root' => '',
+            'root' => '/tmp/storage/app/db',
             'url' => '/media',
             'visibility' => 'public',
             'throw' => false,
