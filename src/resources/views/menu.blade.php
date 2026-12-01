@@ -194,7 +194,7 @@
             elseif (str_contains($lowOutlet, 'yanti') || str_contains($lowOutlet, 'geprek')) $currMeta = $outletMeta[4];
 
             $bannerPhoto = !empty($outlet->image) 
-                ? (str_starts_with($outlet->image, 'http') ? $outlet->image : asset('storage/' . $outlet->image))
+                ? (str_starts_with($outlet->image, 'http') ? $outlet->image : (file_exists(public_path('storage/' . ltrim($outlet->image, '/'))) ? asset('storage/' . ltrim($outlet->image, '/')) : url('/media/' . ltrim($outlet->image, '/'))))
                 : asset($currMeta['image']);
         @endphp
 

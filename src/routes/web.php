@@ -24,8 +24,9 @@ Route::withoutMiddleware([
     ShareErrorsFromSession::class,
     VerifyCsrfToken::class,
 ])->group(function () {
-    // Route Utama Tampilan
+    // Route Utama Tampilan & Media Upload Database
     Route::get('/', [OutletController::class, 'index'])->name('outlet.index');
+    Route::get('/media/{path}', [OutletController::class, 'serveMedia'])->where('path', '.*')->name('media.serve');
 
     // Route API/AJAX untuk Menu & Transaksi Order
     Route::get('/outlet/{outletId}/menus', [OrderController::class, 'getMenusByOutlet']);

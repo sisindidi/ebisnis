@@ -3,16 +3,20 @@
 namespace App\Providers;
 
 use App\Policies\ActivityPolicy;
+use App\Support\PgsqlFilesystemAdapter;
 use Filament\Actions\MountableAction;
 use Filament\Notifications\Livewire\Notifications;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
+use League\Flysystem\Filesystem;
 use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +36,20 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->environment('production') || isset($_SERVER['VERCEL']) || getenv('VERCEL')) {
             URL::forceScheme('https');
+        }
+
+        Storage::extend('db', function ($app, array $config) {
+            $adapter = new PgsqlFilesystemAdapter();
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+
+        if (isset($_SERVER['VERCEL']) || getenv('VERCEL') || config('database.default') === 'pgsql') {
+            config([
+                'livewire.temporary_file_upload.disk' => 'db',
+                'livewire.temporary_file_upload.cleanup' => false,
+                'filament.default_filesystem_disk' => 'db',
+            ]);
         }
 
         Gate::policy(Activity::class, ActivityPolicy::class);

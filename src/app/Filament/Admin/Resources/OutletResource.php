@@ -57,7 +57,9 @@ class OutletResource extends Resource
                 Forms\Components\FileUpload::make('image')
                     ->label('Foto Outlet')
                     ->image()
+                    ->disk('db')
                     ->directory('outlets')
+                    ->maxSize(5120)
                     ->nullable(),
             ]);
     }

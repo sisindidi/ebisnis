@@ -35,7 +35,7 @@ class Menu extends Model
     private static function computeImageUrl(?string $imageVal, string $name): string
     {
         if (! empty($imageVal)) {
-            if (str_starts_with($imageVal, 'http')) {
+            if (str_starts_with($imageVal, 'http') || str_starts_with($imageVal, 'data:image/')) {
                 return $imageVal;
             }
             if (str_starts_with($imageVal, 'images/') || str_starts_with($imageVal, 'image/')) {
@@ -61,6 +61,8 @@ class Menu extends Model
                 if (file_exists(public_path('storage/' . $trimmed))) {
                     return asset('storage/' . $trimmed);
                 }
+
+                return url('/media/' . $trimmed);
             }
         }
 

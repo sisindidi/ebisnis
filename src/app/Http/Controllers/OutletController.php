@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Outlet;
+use Illuminate\Support\Facades\DB;
 
 class OutletController extends Controller
 {
@@ -74,5 +75,42 @@ class OutletController extends Controller
         }
 
         return $response;
+    }
+
+    public function serveMedia(string $path)
+    {
+        $clean = ltrim(str_replace('\\', '/', trim($path)), '/');
+        if ($clean === '') {
+            abort(404);
+        }
+
+        $key = strlen('fs:' . $clean) <= 245 ? ('fs:' . $clean) : ('fs:h:' . sha1($clean));
+
+        try {
+            $row = DB::table('cache')->where('key', $key)->first(['value']);
+        } catch (\Throwable) {
+            abort(404);
+        }
+
+        if (! $row) {
+            abort(404);
+        }
+
+        $decoded = json_decode($row->value, true);
+        if (! is_array($decoded) || empty($decoded['d'])) {
+            abort(404);
+        }
+
+        $bytes = base64_decode((string) $decoded['d'], true);
+        if ($bytes === false) {
+            abort(404);
+        }
+
+        $mime = (string) ($decoded['m'] ?? 'image/jpeg');
+
+        return response($bytes, 200)
+            ->header('Content-Type', $mime)
+            ->header('Content-Length', (string) strlen($bytes))
+            ->header('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
     }
 }

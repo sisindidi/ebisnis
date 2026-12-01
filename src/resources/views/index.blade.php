@@ -308,7 +308,7 @@
                     @php
                         $cfg = $getConfig($outlet, $index);
                         $cardImg = !empty($outlet->image) 
-                            ? (str_starts_with($outlet->image, 'http') ? $outlet->image : asset('storage/' . $outlet->image))
+                            ? (str_starts_with($outlet->image, 'http') ? $outlet->image : (file_exists(public_path('storage/' . ltrim($outlet->image, '/'))) ? asset('storage/' . ltrim($outlet->image, '/')) : url('/media/' . ltrim($outlet->image, '/'))))
                             : asset($cfg['image']);
                     @endphp
 
