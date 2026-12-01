@@ -11,6 +11,13 @@ class Order extends Model
 
     protected $fillable = ['outlet_id', 'order_code', 'order_type', 'service_type', 'total_price', 'status'];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Order $order): void {
+            $order->items()->delete();
+        });
+    }
+
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
