@@ -74,10 +74,14 @@ class MenuResource extends Resource
                 Forms\Components\FileUpload::make('image')
                     ->label('Foto Makanan/Minuman')
                     ->image()
+                    ->imageResizeMode('contain')
+                    ->imageResizeTargetWidth('800')
+                    ->imageResizeTargetHeight('800')
+                    ->imageResizeUpscale(false)
                     ->disk('db')
                     ->directory('menus')
                     ->visibility('public')
-                    ->maxSize(5120)
+                    ->maxSize(10240)
                     ->helperText('Kosongkan jika ingin tetap memakai foto default di katalog.')
                     ->nullable(),
             ]);

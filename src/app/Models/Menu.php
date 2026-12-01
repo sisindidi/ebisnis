@@ -12,6 +12,11 @@ class Menu extends Model
 
     protected $fillable = ['outlet_id', 'name', 'category', 'image', 'description', 'price', 'is_available'];
 
+    protected $casts = [
+        'is_available' => 'boolean',
+        'price' => 'integer',
+    ];
+
     public function outlet()
     {
         return $this->belongsTo(Outlet::class);
