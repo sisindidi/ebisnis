@@ -1196,8 +1196,13 @@
                     if (dot) dot.classList.remove('hidden');
                 }
             } catch(e) {}
+
+            if (window.EsaOrderNotifier) {
+                window.EsaOrderNotifier.startBackgroundOrderWatch();
+            }
         });
     </script>
+    <script src="{{ asset('js/order-ready-notifier.js') }}"></script>
 
 </body>
 </html>

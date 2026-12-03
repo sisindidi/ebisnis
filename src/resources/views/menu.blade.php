@@ -2242,6 +2242,14 @@
             }
         }
     </script>
+    <script src="{{ asset('js/order-ready-notifier.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.EsaOrderNotifier) {
+                window.EsaOrderNotifier.startBackgroundOrderWatch();
+            }
+        });
+    </script>
 
 </body>
 </html>

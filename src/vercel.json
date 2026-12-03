@@ -55,6 +55,14 @@
             "dest": "/robots.txt"
         },
         {
+            "src": "/sw-notify\\.js",
+            "headers": {
+                "Cache-Control": "public, max-age=3600",
+                "Service-Worker-Allowed": "/"
+            },
+            "dest": "/sw-notify.js"
+        },
+        {
             "src": "/(.*)",
             "dest": "/api/index.php"
         }

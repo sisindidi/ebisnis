@@ -1130,9 +1130,16 @@
 
             <!-- DESKTOP STEPPER CARD -->
             <div class="stepper-card">
-                <div class="stepper-header-title">
+                <div class="stepper-header-title" style="flex-wrap: wrap; gap: 8px;">
                     <span>Tahapan Proses Pesanan</span>
-                        
+                    <button
+                        type="button"
+                        id="btnEnableSoundNotify"
+                        onclick="enableSoundAndNotifications()"
+                        style="background: #fff3ee; color: #f15a29; border: 1px solid #fed7aa; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-transform: none; letter-spacing: 0;"
+                    >
+                        <span id="btnEnableSoundNotifyText">🔔 Aktifkan Bunyi & Notifikasi</span>
+                    </button>
                 </div>
 
                 <div class="stepper-wrap">
@@ -1258,13 +1265,41 @@
 
     </div>
 
-</div><script>
+</div>
+<script src="{{ asset('js/order-ready-notifier.js') }}"></script>
+<script>
     let activeOrderCode = "{{ $orderCode ?? '' }}";
     const initialOrderData = @json($initialOrderData ?? null);
     let pollInterval = null;
     let lastKnownStatus = '';
 
+    function syncNotifyButtonBadge() {
+        const btn = document.getElementById('btnEnableSoundNotify');
+        const txt = document.getElementById('btnEnableSoundNotifyText');
+        if (!btn || !txt) return;
+
+        const granted = ('Notification' in window && Notification.permission === 'granted') || sessionStorage.getItem('esa_sound_unlocked') === '1';
+        if (granted) {
+            btn.style.background = '#dcfce7';
+            btn.style.color = '#047857';
+            btn.style.borderColor = '#86efac';
+            txt.innerText = '🔔 Bunyi & Notifikasi Aktif ✓';
+        }
+    }
+
+    function enableSoundAndNotifications() {
+        try { sessionStorage.setItem('esa_sound_unlocked', '1'); } catch (e) {}
+        if (window.EsaOrderNotifier) {
+            window.EsaOrderNotifier.enableAlertsInteractive(function () {
+                syncNotifyButtonBadge();
+            });
+        } else {
+            syncNotifyButtonBadge();
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        syncNotifyButtonBadge();
         loadRecentOrdersUI();
 
         if (initialOrderData) {
@@ -1359,7 +1394,9 @@
         updateStatusUI(order.status, order.step);
         updateDemoButtons(order.status);
 
-        if (lastKnownStatus && lastKnownStatus !== order.status && order.status === 'ready') {
+        if (window.EsaOrderNotifier) {
+            window.EsaOrderNotifier.handleOrderStatus(order);
+        } else if (lastKnownStatus && lastKnownStatus !== order.status && order.status === 'ready') {
             playReadyChime();
         }
         lastKnownStatus = order.status;
