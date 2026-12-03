@@ -1278,14 +1278,26 @@
         const txt = document.getElementById('btnEnableSoundNotifyText');
         if (!btn || !txt) return;
 
-        const granted = ('Notification' in window && Notification.permission === 'granted') || sessionStorage.getItem('esa_sound_unlocked') === '1';
-        if (granted) {
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        if (perm === 'granted') {
             btn.style.background = '#dcfce7';
             btn.style.color = '#047857';
             btn.style.borderColor = '#86efac';
-            txt.innerText = '🔔 Bunyi & Notifikasi Aktif ✓';
+            txt.innerText = '🔔 Notifikasi Luar Web & Bunyi Aktif ✓';
+        } else if (perm === 'denied') {
+            btn.style.background = '#fef3c7';
+            btn.style.color = '#b45309';
+            btn.style.borderColor = '#fde68a';
+            txt.innerText = '🔊 Bunyi Pengingat Aktif';
+        } else {
+            btn.style.background = '#fff3ee';
+            btn.style.color = '#f15a29';
+            btn.style.borderColor = '#fed7aa';
+            txt.innerText = '🔔 Izinkan Notifikasi Luar Web & Bunyi';
         }
     }
+
+    window.addEventListener('esa-notification-permission-changed', syncNotifyButtonBadge);
 
     function enableSoundAndNotifications() {
         try { sessionStorage.setItem('esa_sound_unlocked', '1'); } catch (e) {}
@@ -1520,7 +1532,7 @@
 
     function startAutoPolling(orderCode) {
         stopAutoPolling();
-        pollInterval = setInterval(async () => {
+        const doPoll = async () => {
             try {
                 const res = await fetch(`/order/${orderCode}/status`, {
                     headers: { 'Accept': 'application/json' }
@@ -1533,12 +1545,23 @@
                     }
                 }
             } catch (e) {}
-        }, 3000);
+        };
+
+        if (window.EsaOrderNotifier && window.EsaOrderNotifier.createBackgroundTicker) {
+            pollInterval = window.EsaOrderNotifier.createBackgroundTicker(doPoll, 3000);
+        } else {
+            const id = setInterval(doPoll, 3000);
+            pollInterval = () => clearInterval(id);
+        }
     }
 
     function stopAutoPolling() {
         if (pollInterval) {
-            clearInterval(pollInterval);
+            if (typeof pollInterval === 'function') {
+                pollInterval();
+            } else {
+                clearInterval(pollInterval);
+            }
             pollInterval = null;
         }
     }

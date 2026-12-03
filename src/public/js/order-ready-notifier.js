@@ -5,7 +5,50 @@
     let wavUrlCache = null;
     let pendingChime = false;
     let swRegistration = null;
-    let bgPollTimer = null;
+    let stopBgTicker = null;
+    let titleFlashTimer = null;
+    const originalTitle = document.title;
+
+    function createBackgroundTicker(callback, intervalMs) {
+        let worker = null;
+        let fallbackId = null;
+
+        try {
+            const blob = new Blob([
+                'let id = setInterval(function(){ postMessage(1); }, ' + Number(intervalMs || 3500) + ');' +
+                'onmessage = function(e){ if(e.data === "stop"){ clearInterval(id); close(); } };'
+            ], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+            worker = new Worker(workerUrl);
+            worker.onmessage = function () {
+                callback();
+            };
+        } catch (e) {
+            fallbackId = setInterval(callback, intervalMs || 3500);
+        }
+
+        const onVis = function () {
+            if (!document.hidden) {
+                callback();
+            }
+        };
+        document.addEventListener('visibilitychange', onVis);
+
+        return function stop() {
+            document.removeEventListener('visibilitychange', onVis);
+            if (worker) {
+                try {
+                    worker.postMessage('stop');
+                    worker.terminate();
+                } catch (e) {}
+                worker = null;
+            }
+            if (fallbackId) {
+                clearInterval(fallbackId);
+                fallbackId = null;
+            }
+        };
+    }
 
     function getAudioCtx() {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -16,31 +59,69 @@
         return audioCtx;
     }
 
-    function unlockAudio() {
+    function unlockAudioAndMaybePromptPermission() {
         try {
             const ctx = getAudioCtx();
             if (ctx && ctx.state === 'suspended') {
                 ctx.resume().then(function () {
                     if (pendingChime) {
                         pendingChime = false;
-                        playReadySound();
+                        playReadySound(false);
                     }
                 }).catch(function () {});
             } else if (pendingChime) {
                 pendingChime = false;
-                playReadySound();
+                playReadySound(false);
+            }
+        } catch (e) {}
+
+        try {
+            const hasActiveOrder =
+                window.location.pathname.indexOf('/order/track') !== -1 ||
+                Boolean(localStorage.getItem('esa_last_order_code'));
+
+            if (hasActiveOrder && 'Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(function () {
+                    window.dispatchEvent(new CustomEvent('esa-notification-permission-changed'));
+                }).catch(function () {});
             }
         } catch (e) {}
     }
 
     ['click', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evt) {
-        window.addEventListener(evt, unlockAudio, { passive: true });
+        window.addEventListener(evt, unlockAudioAndMaybePromptPermission, { passive: true });
+    });
+
+    window.addEventListener('focus', function () {
+        stopTitleFlash();
     });
 
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw-notify.js').then(function (reg) {
             swRegistration = reg;
         }).catch(function () {});
+    }
+
+    function startTitleFlash(orderCode) {
+        stopTitleFlash();
+        if (!document.hidden) return;
+        let toggle = false;
+        titleFlashTimer = setInterval(function () {
+            if (!document.hidden) {
+                stopTitleFlash();
+                return;
+            }
+            toggle = !toggle;
+            document.title = toggle ? ('🔔 PESANAN SIAP! (' + orderCode + ')') : originalTitle;
+        }, 1200);
+    }
+
+    function stopTitleFlash() {
+        if (titleFlashTimer) {
+            clearInterval(titleFlashTimer);
+            titleFlashTimer = null;
+            document.title = originalTitle;
+        }
     }
 
     function buildBellWavUrl() {
@@ -95,7 +176,7 @@
                         );
                     }
                 }
-                const clamped = Math.max(-1, Math.min(1, sample * 0.75));
+                const clamped = Math.max(-1, Math.min(1, sample * 0.78));
                 view.setInt16(44 + i * 2, clamped * 32767, true);
             }
 
@@ -161,6 +242,11 @@
             }
         } catch (e) {}
 
+        // Play HTML5 WAV Audio as well so sound plays reliably even when tab is in background!
+        if (!shortPreview) {
+            playWavFallback(true);
+        }
+
         try {
             const ctx = getAudioCtx();
             if (ctx) {
@@ -168,7 +254,7 @@
                     ctx.resume().then(function () {
                         playWebAudioBell(ctx, !!shortPreview);
                     }).catch(function () {
-                        playWavFallback();
+                        if (shortPreview) playWavFallback(false);
                     });
                     return;
                 }
@@ -177,15 +263,15 @@
             }
         } catch (e) {}
 
-        playWavFallback();
+        if (shortPreview) playWavFallback(false);
     }
 
-    function playWavFallback() {
+    function playWavFallback(quietIfWebAudioActive) {
         try {
             const url = buildBellWavUrl();
             if (!url) return;
             const audio = new Audio(url);
-            audio.volume = 1.0;
+            audio.volume = quietIfWebAudioActive ? 0.9 : 1.0;
             const p = audio.play();
             if (p && typeof p.catch === 'function') {
                 p.catch(function () {
@@ -205,7 +291,7 @@
         const title = '🔔 Pesanan Siap Diambil! (' + order.order_code + ')';
         const outletName = order.outlet_name || order.outlet || 'Kantin Esa Corner';
         const options = {
-            body: 'Pesanan Anda di ' + outletName + ' sudah siap! Silakan ambil di kasir/stan kantin.',
+            body: 'Pesanan Anda di ' + outletName + ' sudah matang! Silakan ambil di kasir/stan kantin.',
             icon: '/images/esa-logo.png',
             badge: '/images/esa-logo.png',
             tag: 'esa-ready-' + order.order_code,
@@ -215,19 +301,39 @@
             data: { url: '/order/track/' + order.order_code }
         };
 
-        try {
-            if (swRegistration && typeof swRegistration.showNotification === 'function') {
-                swRegistration.showNotification(title, options);
-                return;
-            }
-        } catch (e) {}
+        if (swRegistration && typeof swRegistration.showNotification === 'function') {
+            swRegistration.showNotification(title, options).catch(function () {
+                fallbackWindowNotification(title, options, order.order_code);
+            });
+            return;
+        }
 
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration('/sw-notify.js').then(function (reg) {
+                if (reg && typeof reg.showNotification === 'function') {
+                    swRegistration = reg;
+                    reg.showNotification(title, options).catch(function () {
+                        fallbackWindowNotification(title, options, order.order_code);
+                    });
+                } else {
+                    fallbackWindowNotification(title, options, order.order_code);
+                }
+            }).catch(function () {
+                fallbackWindowNotification(title, options, order.order_code);
+            });
+            return;
+        }
+
+        fallbackWindowNotification(title, options, order.order_code);
+    }
+
+    function fallbackWindowNotification(title, options, orderCode) {
         try {
             const n = new Notification(title, options);
             n.onclick = function () {
                 window.focus();
                 if (window.location.pathname.indexOf('/order/track') === -1) {
-                    window.location.href = '/order/track/' + order.order_code;
+                    window.location.href = '/order/track/' + orderCode;
                 }
                 n.close();
             };
@@ -289,9 +395,9 @@
         document.body.appendChild(wrap);
 
         const closeBtn = document.getElementById('esaToastCloseBtn');
-        if (closeBtn) closeBtn.onclick = function () { wrap.remove(); };
+        if (closeBtn) closeBtn.onclick = function () { stopTitleFlash(); wrap.remove(); };
         const okBtn = document.getElementById('esaToastOkBtn');
-        if (okBtn) okBtn.onclick = function () { wrap.remove(); };
+        if (okBtn) okBtn.onclick = function () { stopTitleFlash(); wrap.remove(); };
         const replayBtn = document.getElementById('esaToastReplayBtn');
         if (replayBtn) replayBtn.onclick = function () { playReadySound(false); };
     }
@@ -319,8 +425,10 @@
                 playReadySound(false);
                 showInAppNotification(order);
                 showSystemNotification(order);
+                startTitleFlash(order.order_code);
             }
         } else {
+            stopTitleFlash();
             try {
                 localStorage.removeItem(notifyKey);
             } catch (e) {}
@@ -328,11 +436,18 @@
     }
 
     function enableAlertsInteractive(onDone) {
-        unlockAudio();
+        try {
+            const ctx = getAudioCtx();
+            if (ctx && ctx.state === 'suspended') {
+                ctx.resume().catch(function () {});
+            }
+        } catch (e) {}
+
         playReadySound(true);
 
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission().then(function (perm) {
+                window.dispatchEvent(new CustomEvent('esa-notification-permission-changed'));
                 if (typeof onDone === 'function') onDone(perm);
             }).catch(function () {
                 if (typeof onDone === 'function') onDone(Notification.permission);
@@ -344,7 +459,10 @@
 
     function startBackgroundOrderWatch() {
         if (window.location.pathname.indexOf('/order/track') !== -1) return;
-        if (bgPollTimer) clearInterval(bgPollTimer);
+        if (stopBgTicker) {
+            stopBgTicker();
+            stopBgTicker = null;
+        }
 
         async function checkLatestActiveOrder() {
             try {
@@ -354,8 +472,10 @@
                 const recent = JSON.parse(localStorage.getItem('esa_recent_orders') || '[]');
                 const entry = recent.find(function (r) { return r.code === lastCode; });
                 if (entry && entry.status === 'completed') {
-                    clearInterval(bgPollTimer);
-                    bgPollTimer = null;
+                    if (stopBgTicker) {
+                        stopBgTicker();
+                        stopBgTicker = null;
+                    }
                     return;
                 }
 
@@ -366,22 +486,23 @@
                 const data = await res.json();
                 if (data && data.success && data.order) {
                     handleOrderStatus(data.order);
-                    if (data.order.status === 'completed') {
-                        clearInterval(bgPollTimer);
-                        bgPollTimer = null;
+                    if (data.order.status === 'completed' && stopBgTicker) {
+                        stopBgTicker();
+                        stopBgTicker = null;
                     }
                 }
             } catch (e) {}
         }
 
         checkLatestActiveOrder();
-        bgPollTimer = setInterval(checkLatestActiveOrder, 5000);
+        stopBgTicker = createBackgroundTicker(checkLatestActiveOrder, 4000);
     }
 
     window.EsaOrderNotifier = {
         handleOrderStatus: handleOrderStatus,
         playReadySound: playReadySound,
         enableAlertsInteractive: enableAlertsInteractive,
-        startBackgroundOrderWatch: startBackgroundOrderWatch
+        startBackgroundOrderWatch: startBackgroundOrderWatch,
+        createBackgroundTicker: createBackgroundTicker
     };
 })();
