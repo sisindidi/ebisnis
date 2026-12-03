@@ -20,14 +20,18 @@ class OutletController extends Controller
         ];
 
         try {
-            $outlets = Outlet::where('is_active', true)
-                ->with(['menus' => function ($q) {
-                    $q->orderBy('id');
-                }])
+            Outlet::ensureLocationColumn();
+
+            $outlets = Outlet::with(['menus' => function ($q) {
+                $q->orderBy('id');
+            }])
                 ->orderBy('id')
                 ->get();
 
             foreach ($outlets as $outlet) {
+                if (! ($outlet->is_active ?? true)) {
+                    continue;
+                }
                 $targetNames = $featuredTargets[$outlet->id] ?? [];
                 $pickedForOutlet = 0;
 
@@ -62,10 +66,10 @@ class OutletController extends Controller
 
         if ($outlets->isEmpty()) {
             $outlets = collect([
-                (object) ['id' => 1, 'name' => 'Esa Corner', 'description' => 'Menyediakan aneka burger, ayam krispi, camilan ringan, serta berbagai pilihan minuman segar.'],
-                (object) ['id' => 2, 'name' => 'Kantin Mamici', 'description' => 'Menawarkan berbagai hidangan seperti baso aci, baso urat, mi ayam gurih, dan aneka jajanan lezat.'],
-                (object) ['id' => 3, 'name' => 'Kantin Teh Nur', 'description' => 'Menyajikan aneka menu rumahan seperti ayam cabe hijau, ayam bawang putih, aneka gorengan, dan minuman.'],
-                (object) ['id' => 4, 'name' => 'Kedai Bu Yanti', 'description' => 'Menyediakan beragam hidangan favorit seperti nasi goreng, kwetiau, mi goreng, serta aneka makanan lainnya.'],
+                (object) ['id' => 1, 'name' => 'Esa Corner', 'location' => 'Lantai 1 • Dekat Pintu Masuk', 'is_active' => true, 'image' => null, 'description' => 'Menyediakan aneka burger, ayam krispi, camilan ringan, serta berbagai pilihan minuman segar.'],
+                (object) ['id' => 2, 'name' => 'Kantin Mamici', 'location' => 'Lantai 1 • Deretan No. 02', 'is_active' => true, 'image' => null, 'description' => 'Menawarkan berbagai hidangan seperti baso aci, baso urat, mi ayam gurih, dan aneka jajanan lezat.'],
+                (object) ['id' => 3, 'name' => 'Kantin Teh Nur', 'location' => 'Lantai 1 • Deretan No. 03', 'is_active' => true, 'image' => null, 'description' => 'Menyajikan aneka menu rumahan seperti ayam cabe hijau, ayam bawang putih, aneka gorengan, dan minuman.'],
+                (object) ['id' => 4, 'name' => 'Kedai Bu Yanti', 'location' => 'Lantai 1 • Deretan No. 04', 'is_active' => true, 'image' => null, 'description' => 'Menyediakan beragam hidangan favorit seperti nasi goreng, kwetiau, mi goreng, serta aneka makanan lainnya.'],
             ]);
         }
 

@@ -50,6 +50,7 @@ class OrderController extends Controller
         $dbHealthy = true;
 
         try {
+            Outlet::ensureLocationColumn();
             $outlet = Outlet::find($outletId);
             $menus = Menu::where('outlet_id', $outletId)
                 ->orderBy('is_available', 'desc')
@@ -88,6 +89,7 @@ class OrderController extends Controller
         $dbHealthy = true;
 
         try {
+            Outlet::ensureLocationColumn();
             $outlet = Outlet::find($outletId);
         } catch (\Throwable $e) {
             $dbHealthy = false;

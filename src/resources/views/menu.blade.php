@@ -188,14 +188,24 @@
             ];
 
             $lowOutlet = strtolower($outletName);
-            $currMeta = $outletMeta[$outletId] ?? $outletMeta[1];
-            if (str_contains($lowOutlet, 'mamici')) $currMeta = $outletMeta[2];
-            elseif (str_contains($lowOutlet, 'nur') || str_contains($lowOutlet, 'teh')) $currMeta = $outletMeta[3];
-            elseif (str_contains($lowOutlet, 'yanti') || str_contains($lowOutlet, 'geprek')) $currMeta = $outletMeta[4];
+            $currMeta = $outletMeta[$outletId] ?? [
+                'image' => 'images/kampus-esaunggul.jpg',
+                'position' => 'center center',
+                'location' => 'Lantai 1 • Area Kantin Kampus',
+                'desc' => 'Menyediakan berbagai pilihan makanan dan minuman segar.',
+                'rating' => '4.8',
+                'reviews' => 'Baru',
+                'time' => '8 - 15 Menit',
+                'stanCode' => 'Stan ' . str_pad((string) $outletId, 2, '0', STR_PAD_LEFT),
+            ];
+            if (!isset($outletMeta[$outletId])) {
+                if (str_contains($lowOutlet, 'mamici')) $currMeta = $outletMeta[2];
+                elseif (str_contains($lowOutlet, 'nur') || str_contains($lowOutlet, 'teh')) $currMeta = $outletMeta[3];
+                elseif (str_contains($lowOutlet, 'yanti') || str_contains($lowOutlet, 'geprek')) $currMeta = $outletMeta[4];
+            }
 
-            $bannerPhoto = !empty($outlet->image) 
-                ? (str_starts_with($outlet->image, 'http') ? $outlet->image : (file_exists(public_path('storage/' . ltrim($outlet->image, '/'))) ? asset('storage/' . ltrim($outlet->image, '/')) : url('/media/' . ltrim($outlet->image, '/'))))
-                : asset($currMeta['image']);
+            $outletLocation = !empty($outlet->location) ? $outlet->location : $currMeta['location'];
+            $bannerPhoto = \App\Models\Outlet::resolveImageUrl($outlet->image ?? null, (int) $outletId, (string) $outletName);
         @endphp
 
 
@@ -241,7 +251,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
-                            <span>{{ $currMeta['location'] }}</span>
+                            <span>{{ $outletLocation }}</span>
                         </p>
                     </div>
 

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.outlets (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL UNIQUE,
+    location VARCHAR(255),
     image VARCHAR(255),
     description TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,

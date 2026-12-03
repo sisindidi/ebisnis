@@ -25,12 +25,7 @@
     @php
         $outletId = $outlet->id ?? 1;
         $outletName = $outlet->name ?? 'Esa Corner';
-        $stanCode = match($outletId) {
-            2 => 'Stan 02',
-            3 => 'Stan 03',
-            4 => 'Stan 04',
-            default => 'Stan 01',
-        };
+        $stanCode = 'Stan ' . str_pad((string) $outletId, 2, '0', STR_PAD_LEFT);
     @endphp
 
     <!-- ========================================================

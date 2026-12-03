@@ -293,12 +293,22 @@
                 ];
 
                 $getConfig = function($outlet, $idx) use ($outletConfig) {
+                    $id = (int) ($outlet->id ?? 0);
+                    if (isset($outletConfig[$id])) return $outletConfig[$id];
                     $name = strtolower($outlet->name ?? '');
                     if (str_contains($name, 'esa') || str_contains($name, 'corner')) return $outletConfig[1];
                     if (str_contains($name, 'mamici')) return $outletConfig[2];
                     if (str_contains($name, 'nur') || str_contains($name, 'teh')) return $outletConfig[3];
                     if (str_contains($name, 'yanti')) return $outletConfig[4];
-                    return $outletConfig[$outlet->id] ?? ($outletConfig[($idx % 4) + 1]);
+                    return [
+                        'image' => 'images/kampus-esaunggul.jpg',
+                        'position' => 'center center',
+                        'location' => 'Lantai 1 • Area Kantin Kampus',
+                        'desc' => 'Menyediakan berbagai pilihan makanan dan minuman segar di kantin kampus.',
+                        'rating' => '4.8',
+                        'reviews' => 'Baru',
+                        'time' => '10-15 mnt',
+                    ];
                 };
             @endphp
 
@@ -307,37 +317,44 @@
                 @foreach ($outlets as $index => $outlet)
                     @php
                         $cfg = $getConfig($outlet, $index);
-                        $cardImg = !empty($outlet->image) 
-                            ? (str_starts_with($outlet->image, 'http') ? $outlet->image : (file_exists(public_path('storage/' . ltrim($outlet->image, '/'))) ? asset('storage/' . ltrim($outlet->image, '/')) : url('/media/' . ltrim($outlet->image, '/'))))
-                            : asset($cfg['image']);
+                        $cardImg = \App\Models\Outlet::resolveImageUrl($outlet->image ?? null, (int) ($outlet->id ?? 0), (string) ($outlet->name ?? ''));
+                        $outletLocation = !empty($outlet->location) ? $outlet->location : $cfg['location'];
+                        $outletDesc = !empty($outlet->description) ? $outlet->description : $cfg['desc'];
+                        $isOpen = (bool) ($outlet->is_active ?? true);
                     @endphp
 
                     <div 
-                        class="outlet-card-item group bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-orange-500/40 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer"
-                        onclick="openModal({{ $outlet->id }}, '{{ addslashes($outlet->name) }}')"
+                        class="outlet-card-item group bg-white rounded-2xl border border-slate-200/80 shadow-xs {{ $isOpen ? 'hover:shadow-xl hover:border-orange-500/40 cursor-pointer' : 'opacity-85 cursor-not-allowed' }} transition-all duration-300 flex flex-col overflow-hidden"
+                        onclick="{{ $isOpen ? "openModal({$outlet->id}, '" . addslashes($outlet->name) . "')" : "alert('Maaf, stan " . addslashes($outlet->name) . " saat ini sedang tutup.')" }}"
                     >
                         <!-- Card Image Frame -->
                         <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                             <img 
                                 src="{{ $cardImg }}" 
                                 alt="{{ $outlet->name }}"
-                                style="object-position: {{ $cfg['position'] }};"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                style="object-position: {{ !empty($outlet->image) ? 'center center' : $cfg['position'] }};"
+                                class="w-full h-full object-cover {{ $isOpen ? 'group-hover:scale-105' : 'grayscale contrast-90' }} transition-transform duration-500"
                                 loading="lazy"
                             >
                             
                             <!-- Badges -->
                             <div class="absolute top-3 left-3 flex items-center gap-2">
-                                <span class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> BUKA
-                                </span>
+                                @if ($isOpen)
+                                    <span class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> BUKA
+                                    </span>
+                                @else
+                                    <span class="bg-rose-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span> TUTUP
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
                         <!-- Card Body -->
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <div>
-                                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-[#f15a29] transition-colors">
+                                <h3 class="text-lg font-extrabold text-slate-900 {{ $isOpen ? 'group-hover:text-[#f15a29]' : '' }} transition-colors">
                                     {{ $outlet->name }}
                                 </h3>
                                 
@@ -346,22 +363,28 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
-                                    <span>{{ $cfg['location'] }}</span>
+                                    <span>{{ $outletLocation }}</span>
                                 </p>
 
                                 <p class="text-xs text-slate-600 leading-relaxed">
-                                    {{ $cfg['desc'] }}
+                                    {{ $outletDesc }}
                                 </p>
                             </div>
 
                             <!-- CTA Button: Kotak Oranye Transparan di Tengah -->
                             <div class="pt-4 mt-4 border-t border-slate-100">
-                                <div class="w-full py-2.5 px-4 rounded-xl bg-orange-500/10 hover:bg-[#f15a29] text-[#f15a29] hover:text-white border border-orange-500/20 font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 shadow-2xs group-hover:bg-[#f15a29] group-hover:text-white">
-                                    <span>Buka Menu</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                    </svg>
-                                </div>
+                                @if ($isOpen)
+                                    <div class="w-full py-2.5 px-4 rounded-xl bg-orange-500/10 hover:bg-[#f15a29] text-[#f15a29] hover:text-white border border-orange-500/20 font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 shadow-2xs group-hover:bg-[#f15a29] group-hover:text-white">
+                                        <span>Buka Menu</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                        </svg>
+                                    </div>
+                                @else
+                                    <div class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 select-none">
+                                        <span>Sedang Tutup</span>
+                                    </div>
+                                @endif
                             </div>
                         </div>
 
