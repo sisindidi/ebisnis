@@ -11,7 +11,45 @@ use Illuminate\Support\Facades\Log;
 class WebPushService
 {
     private const P256_SPKI_PREFIX_HEX = '3059301306072a8648ce3d020106082a8648ce3d030107034200';
-    private const VAPID_CACHE_KEY = 'vapid:keys:v1';
+    private const VAPID_CACHE_KEY = 'vapid:keys:v2';
+
+    /**
+     * Vercel's serverless PHP binary often lacks a system openssl.cnf file,
+     * which causes openssl_pkey_new / openssl_pkey_export to fail unless a valid config path is supplied.
+     *
+     * @return array{config: string, curve_name: string, private_key_type: int}
+     */
+    private function openSslEcArgs(): array
+    {
+        $candidates = [
+            getenv('OPENSSL_CONF') ?: '',
+            '/etc/ssl/openssl.cnf',
+            '/etc/pki/tls/openssl.cnf',
+            '/usr/lib/ssl/openssl.cnf',
+            '/usr/local/ssl/openssl.cnf',
+        ];
+
+        $cnfPath = '';
+        foreach ($candidates as $candidate) {
+            if ($candidate !== '' && @is_file($candidate) && @is_readable($candidate)) {
+                $cnfPath = $candidate;
+                break;
+            }
+        }
+
+        if ($cnfPath === '') {
+            $cnfPath = sys_get_temp_dir() . '/esa_openssl.cnf';
+            if (! @is_file($cnfPath)) {
+                @file_put_contents($cnfPath, "[ req ]\ndistinguished_name = req_distinguished_name\n[ req_distinguished_name ]\n");
+            }
+        }
+
+        return [
+            'config' => $cnfPath,
+            'curve_name' => 'prime256v1',
+            'private_key_type' => OPENSSL_KEYTYPE_EC,
+        ];
+    }
 
     public static function base64UrlEncode(string $data): string
     {
@@ -55,15 +93,16 @@ class WebPushService
             }
         }
 
-        $ec = openssl_pkey_new([
-            'curve_name' => 'prime256v1',
-            'private_key_type' => OPENSSL_KEYTYPE_EC,
-        ]);
+        $sslArgs = $this->openSslEcArgs();
+        $ec = openssl_pkey_new($sslArgs);
         if (! $ec) {
-            throw new \RuntimeException('Failed to generate P-256 VAPID keypair.');
+            throw new \RuntimeException('Failed to generate P-256 VAPID keypair: ' . (openssl_error_string() ?: 'unknown'));
         }
 
-        openssl_pkey_export($ec, $privatePem);
+        $privatePem = '';
+        if (! openssl_pkey_export($ec, $privatePem, null, $sslArgs) || empty($privatePem)) {
+            throw new \RuntimeException('Failed to export P-256 VAPID private key: ' . (openssl_error_string() ?: 'unknown'));
+        }
         $details = openssl_pkey_get_details($ec);
         $x = str_pad($details['ec']['x'] ?? '', 32, "\x00", STR_PAD_LEFT);
         $y = str_pad($details['ec']['y'] ?? '', 32, "\x00", STR_PAD_LEFT);
@@ -225,12 +264,9 @@ class WebPushService
         }
 
         // Ephemeral server keypair
-        $asKeyRes = openssl_pkey_new([
-            'curve_name' => 'prime256v1',
-            'private_key_type' => OPENSSL_KEYTYPE_EC,
-        ]);
+        $asKeyRes = openssl_pkey_new($this->openSslEcArgs());
         if (! $asKeyRes) {
-            throw new \RuntimeException('Failed to create ephemeral EC keypair.');
+            throw new \RuntimeException('Failed to create ephemeral EC keypair: ' . (openssl_error_string() ?: 'unknown'));
         }
 
         $asDetails = openssl_pkey_get_details($asKeyRes);
