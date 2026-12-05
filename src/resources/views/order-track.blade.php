@@ -1130,16 +1130,8 @@
 
             <!-- DESKTOP STEPPER CARD -->
             <div class="stepper-card">
-                <div class="stepper-header-title" style="flex-wrap: wrap; gap: 8px;">
+                <div class="stepper-header-title">
                     <span>Tahapan Proses Pesanan</span>
-                    <button
-                        type="button"
-                        id="btnEnableSoundNotify"
-                        onclick="enableSoundAndNotifications()"
-                        style="background: #fff3ee; color: #f15a29; border: 1px solid #fed7aa; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-transform: none; letter-spacing: 0;"
-                    >
-                        <span id="btnEnableSoundNotifyText">🔔 Aktifkan Bunyi & Notifikasi</span>
-                    </button>
                 </div>
 
                 <div class="stepper-wrap">

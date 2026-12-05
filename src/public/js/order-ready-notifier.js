@@ -484,8 +484,7 @@
                         '<div style="font-size:12.5px;color:#475569;margin-top:3px;line-height:1.45;">Hidangan Anda di <strong>' + safeOutlet + '</strong> sudah matang. Silakan ambil di kasir/stan kantin.</div>' +
                         '<div style="display:flex;align-items:center;gap:8px;margin-top:12px;">' +
                             (onTrackPage
-                                ? '<button type="button" id="esaToastOkBtn" style="flex:1;background:#f15a29;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;">Mengerti ✓</button>' +
-                                  '<button type="button" id="esaToastReplayBtn" style="background:#f8fafc;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">🔊 Bunyi</button>'
+                                ? '<button type="button" id="esaToastOkBtn" style="flex:1;background:#f15a29;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;">Mengerti</button>'
                                 : '<a href="/order/track/' + safeCode + '" style="flex:1;text-align:center;text-decoration:none;background:#f15a29;color:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;">Lihat Kode Pesanan &rarr;</a>'
                             ) +
                         '</div>' +
@@ -499,8 +498,6 @@
         if (closeBtn) closeBtn.onclick = function () { stopTitleFlash(); wrap.remove(); };
         const okBtn = document.getElementById('esaToastOkBtn');
         if (okBtn) okBtn.onclick = function () { stopTitleFlash(); wrap.remove(); };
-        const replayBtn = document.getElementById('esaToastReplayBtn');
-        if (replayBtn) replayBtn.onclick = function () { playReadySound(false); };
     }
 
     function handleOrderStatus(order) {
