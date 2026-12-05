@@ -478,5 +478,16 @@
         <a href="{{ route('menu.page', $order->outlet_id) }}" class="button">Pesan menu lainnya</a>
     </div>
 </div>
+<script src="/js/order-ready-notifier.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            localStorage.setItem('esa_last_order_code', @json($order->order_code));
+        } catch (e) {}
+        if (window.EsaOrderNotifier) {
+            window.EsaOrderNotifier.startBackgroundOrderWatch();
+        }
+    });
+</script>
 </body>
 </html>

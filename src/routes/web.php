@@ -37,10 +37,12 @@ Route::withoutMiddleware([
     Route::post('/order/midtrans-gopay', [OrderController::class, 'createMidtransGopay'])->name('order.midtrans.gopay');
     Route::post('/order/midtrans-notification', [OrderController::class, 'midtransNotification'])->name('order.midtrans.notification');
 
-    // Route Fitur Cek Status Pesanan (Tracking Realtime)
+    // Route Fitur Cek Status Pesanan (Tracking Realtime) & Web Push Notifications
     Route::get('/order/track/{orderCode?}', [OrderController::class, 'showTrackingPage'])->name('order.track');
     Route::get('/order/{orderCode}/status', [OrderController::class, 'getOrderStatus'])->name('order.status');
     Route::post('/order/{orderCode}/update-status', [OrderController::class, 'updateOrderStatus'])->name('order.update_status');
+    Route::get('/push/vapid-public-key', [OrderController::class, 'getVapidPublicKey'])->name('push.vapid');
+    Route::post('/push/subscribe', [OrderController::class, 'subscribePush'])->name('push.subscribe');
 
     // Route Invoice Pembayaran (Solo & Split Bill)
     Route::get('/order/invoice/{orderCode}', [OrderController::class, 'showInvoicePage'])->name('order.invoice');

@@ -1225,7 +1225,7 @@
             }
         });
     </script>
-    <script src="{{ asset('js/order-ready-notifier.js') }}"></script>
+    <script src="/js/order-ready-notifier.js"></script>
 
 </body>
 </html>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\WebPushService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,20 @@ class Order extends Model
     {
         static::deleting(function (Order $order): void {
             $order->items()->delete();
+        });
+
+        static::updated(function (Order $order): void {
+            if ($order->wasChanged('status') && $order->status === 'ready') {
+                try {
+                    $outletName = $order->outlet?->name ?? 'Kantin Esa Corner';
+                    app(WebPushService::class)->sendOrderReadyNotification(
+                        (string) $order->order_code,
+                        (string) $outletName
+                    );
+                } catch (\Throwable) {
+                    // Never block order status update if push delivery fails
+                }
+            }
         });
     }
 

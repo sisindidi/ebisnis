@@ -7,6 +7,7 @@
     let swRegistration = null;
     let stopBgTicker = null;
     let titleFlashTimer = null;
+    let pushSubscribeInFlight = {};
     const originalTitle = document.title;
 
     function createBackgroundTicker(callback, intervalMs) {
@@ -59,7 +60,7 @@
         return audioCtx;
     }
 
-    function unlockAudioAndMaybePromptPermission() {
+    function unlockAudio() {
         try {
             const ctx = getAudioCtx();
             if (ctx && ctx.state === 'suspended') {
@@ -74,23 +75,31 @@
                 playReadySound(false);
             }
         } catch (e) {}
-
-        try {
-            const hasActiveOrder =
-                window.location.pathname.indexOf('/order/track') !== -1 ||
-                Boolean(localStorage.getItem('esa_last_order_code'));
-
-            if (hasActiveOrder && 'Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission().then(function () {
-                    window.dispatchEvent(new CustomEvent('esa-notification-permission-changed'));
-                }).catch(function () {});
-            }
-        } catch (e) {}
     }
 
     ['click', 'touchstart', 'pointerdown', 'keydown'].forEach(function (evt) {
-        window.addEventListener(evt, unlockAudioAndMaybePromptPermission, { passive: true });
+        window.addEventListener(evt, unlockAudio, { passive: true });
     });
+
+    // Prompt notification on explicit user click when tracking an active order
+    window.addEventListener('click', function () {
+        try {
+            const hasActiveOrder =
+                window.location.pathname.indexOf('/order/track') !== -1 ||
+                window.location.pathname.indexOf('/order/invoice') !== -1 ||
+                Boolean(localStorage.getItem('esa_last_order_code'));
+
+            if (hasActiveOrder && 'Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(function (perm) {
+                    window.dispatchEvent(new CustomEvent('esa-notification-permission-changed'));
+                    if (perm === 'granted') {
+                        const code = getActiveOrderCodeHint();
+                        if (code) subscribeWebPushForOrder(code);
+                    }
+                }).catch(function () {});
+            }
+        } catch (e) {}
+    }, { passive: true });
 
     window.addEventListener('focus', function () {
         stopTitleFlash();
@@ -99,7 +108,100 @@
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw-notify.js').then(function (reg) {
             swRegistration = reg;
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const code = getActiveOrderCodeHint();
+                if (code) subscribeWebPushForOrder(code);
+            }
         }).catch(function () {});
+    }
+
+    function getActiveOrderCodeHint() {
+        try {
+            const m = window.location.pathname.match(/\/order\/(?:track|invoice)\/([A-Za-z0-9_-]+)/);
+            if (m && m[1]) return m[1];
+            return localStorage.getItem('esa_last_order_code') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    async function subscribeWebPushForOrder(orderCode) {
+        if (!orderCode) return;
+        const cleanCode = String(orderCode).trim().toUpperCase();
+        if (!cleanCode) return;
+
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            return;
+        }
+        if (Notification.permission !== 'granted') {
+            return;
+        }
+        if (pushSubscribeInFlight[cleanCode]) {
+            return;
+        }
+
+        const syncedKey = 'esa_push_synced_' + cleanCode;
+        try {
+            if (sessionStorage.getItem(syncedKey) === '1') {
+                return;
+            }
+        } catch (e) {}
+
+        pushSubscribeInFlight[cleanCode] = true;
+        try {
+            const reg = swRegistration || await navigator.serviceWorker.ready;
+            if (!reg || !reg.pushManager) return;
+
+            let pubKey = '';
+            try { pubKey = localStorage.getItem('esa_vapid_pub') || ''; } catch (e) {}
+            if (!pubKey) {
+                const keyRes = await fetch('/push/vapid-public-key', { headers: { 'Accept': 'application/json' } });
+                if (!keyRes.ok) return;
+                const keyData = await keyRes.json();
+                pubKey = keyData && keyData.public_key ? keyData.public_key : '';
+                if (!pubKey) return;
+                try { localStorage.setItem('esa_vapid_pub', pubKey); } catch (e) {}
+            }
+
+            let subscription = await reg.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(pubKey)
+                });
+            }
+
+            const res = await fetch('/push/subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    order_code: cleanCode,
+                    subscription: subscription.toJSON()
+                })
+            });
+
+            if (res.ok) {
+                try { sessionStorage.setItem(syncedKey, '1'); } catch (e) {}
+            }
+        } catch (e) {
+            // Silently fall back to worker polling + in-app/OS Notification
+        } finally {
+            delete pushSubscribeInFlight[cleanCode];
+        }
     }
 
     function startTitleFlash(orderCode) {
@@ -242,7 +344,6 @@
             }
         } catch (e) {}
 
-        // Play HTML5 WAV Audio as well so sound plays reliably even when tab is in background!
         if (!shortPreview) {
             playWavFallback(true);
         }
@@ -406,6 +507,10 @@
         if (!order || !order.order_code) return;
         const notifyKey = 'esa_ready_notified_' + order.order_code;
 
+        if (order.status !== 'completed') {
+            subscribeWebPushForOrder(order.order_code);
+        }
+
         try {
             let list = JSON.parse(localStorage.getItem('esa_recent_orders') || '[]');
             list = list.map(function (item) {
@@ -436,24 +541,27 @@
     }
 
     function enableAlertsInteractive(onDone) {
-        try {
-            const ctx = getAudioCtx();
-            if (ctx && ctx.state === 'suspended') {
-                ctx.resume().catch(function () {});
-            }
-        } catch (e) {}
-
+        unlockAudio();
         playReadySound(true);
 
+        const activeCode = getActiveOrderCodeHint();
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission().then(function (perm) {
                 window.dispatchEvent(new CustomEvent('esa-notification-permission-changed'));
+                if (perm === 'granted' && activeCode) {
+                    subscribeWebPushForOrder(activeCode);
+                }
                 if (typeof onDone === 'function') onDone(perm);
             }).catch(function () {
                 if (typeof onDone === 'function') onDone(Notification.permission);
             });
-        } else if (typeof onDone === 'function') {
-            onDone(('Notification' in window) ? Notification.permission : 'unsupported');
+        } else {
+            if ('Notification' in window && Notification.permission === 'granted' && activeCode) {
+                subscribeWebPushForOrder(activeCode);
+            }
+            if (typeof onDone === 'function') {
+                onDone(('Notification' in window) ? Notification.permission : 'unsupported');
+            }
         }
     }
 
@@ -479,6 +587,8 @@
                     return;
                 }
 
+                subscribeWebPushForOrder(lastCode);
+
                 const res = await fetch('/order/' + encodeURIComponent(lastCode) + '/status', {
                     headers: { 'Accept': 'application/json' }
                 });
@@ -503,6 +613,7 @@
         playReadySound: playReadySound,
         enableAlertsInteractive: enableAlertsInteractive,
         startBackgroundOrderWatch: startBackgroundOrderWatch,
+        subscribeWebPushForOrder: subscribeWebPushForOrder,
         createBackgroundTicker: createBackgroundTicker
     };
 })();

@@ -2252,7 +2252,7 @@
             }
         }
     </script>
-    <script src="{{ asset('js/order-ready-notifier.js') }}"></script>
+    <script src="/js/order-ready-notifier.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (window.EsaOrderNotifier) {

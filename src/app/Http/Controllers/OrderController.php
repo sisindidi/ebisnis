@@ -6,6 +6,7 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Outlet;
+use App\Services\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -537,6 +538,33 @@ class OrderController extends Controller
                 }
             }
         } catch (\Throwable $e) {}
+    }
+
+    // Web Push: ambil VAPID public key
+    public function getVapidPublicKey(WebPushService $webPush)
+    {
+        $keys = $webPush->getOrCreateVapidKeys();
+
+        return response()
+            ->json(['public_key' => $keys['public_key']])
+            ->header('Cache-Control', 'public, max-age=300, s-maxage=3600');
+    }
+
+    // Web Push: simpan subscription browser untuk kode pesanan
+    public function subscribePush(Request $request, WebPushService $webPush)
+    {
+        $validated = $request->validate([
+            'order_code' => 'required|string|max:64',
+            'subscription' => 'required|array',
+            'subscription.endpoint' => 'required|url|max:1000',
+            'subscription.keys' => 'required|array',
+            'subscription.keys.p256dh' => 'required|string|max:255',
+            'subscription.keys.auth' => 'required|string|max:255',
+        ]);
+
+        $webPush->subscribe($validated['order_code'], $validated['subscription']);
+
+        return response()->json(['success' => true]);
     }
 
     private function formatOrderTrackingPayload(Order $order): array
