@@ -32,6 +32,11 @@ class PgsqlFilesystemAdapter implements FilesystemAdapter
         return ltrim(str_replace('\\', '/', trim($path)), '/');
     }
 
+    public function getUrl(string $path): string
+    {
+        return url('/media/' . $this->normalizePath($path));
+    }
+
     /**
      * @return array{m: string, s: int, t: int, d: string}|null
      */
