@@ -1258,7 +1258,7 @@
     </div>
 
 </div>
-<script src="/js/order-ready-notifier.js"></script>
+<script src="/js/order-ready-notifier.js?v=20261206"></script>
 <script>
     let activeOrderCode = "{{ $orderCode ?? '' }}";
     const initialOrderData = @json($initialOrderData ?? null);

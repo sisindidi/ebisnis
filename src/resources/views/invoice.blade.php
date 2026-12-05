@@ -478,7 +478,7 @@
         <a href="{{ route('menu.page', $order->outlet_id) }}" class="button">Pesan menu lainnya</a>
     </div>
 </div>
-<script src="/js/order-ready-notifier.js"></script>
+<script src="/js/order-ready-notifier.js?v=20261206"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         try {
