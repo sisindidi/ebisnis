@@ -21,27 +21,9 @@ class WebPushService
      */
     private function openSslEcArgs(): array
     {
-        $candidates = [
-            getenv('OPENSSL_CONF') ?: '',
-            '/etc/ssl/openssl.cnf',
-            '/etc/pki/tls/openssl.cnf',
-            '/usr/lib/ssl/openssl.cnf',
-            '/usr/local/ssl/openssl.cnf',
-        ];
-
-        $cnfPath = '';
-        foreach ($candidates as $candidate) {
-            if ($candidate !== '' && @is_file($candidate) && @is_readable($candidate)) {
-                $cnfPath = $candidate;
-                break;
-            }
-        }
-
-        if ($cnfPath === '') {
-            $cnfPath = sys_get_temp_dir() . '/esa_openssl.cnf';
-            if (! @is_file($cnfPath)) {
-                @file_put_contents($cnfPath, "[ req ]\ndistinguished_name = req_distinguished_name\n[ req_distinguished_name ]\n");
-            }
+        $cnfPath = sys_get_temp_dir() . '/esa_openssl_v2.cnf';
+        if (! @is_file($cnfPath)) {
+            @file_put_contents($cnfPath, "[ req ]\ndefault_bits = 2048\ndistinguished_name = req_distinguished_name\n[ req_distinguished_name ]\n");
         }
 
         return [

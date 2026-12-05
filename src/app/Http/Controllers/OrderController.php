@@ -543,11 +543,20 @@ class OrderController extends Controller
     // Web Push: ambil VAPID public key
     public function getVapidPublicKey(WebPushService $webPush)
     {
-        $keys = $webPush->getOrCreateVapidKeys();
+        try {
+            $keys = $webPush->getOrCreateVapidKeys();
 
-        return response()
-            ->json(['public_key' => $keys['public_key']])
-            ->header('Cache-Control', 'public, max-age=300, s-maxage=3600');
+            return response()
+                ->json(['public_key' => $keys['public_key']])
+                ->header('Cache-Control', 'public, max-age=300, s-maxage=3600');
+        } catch (\Throwable $e) {
+            Log::error('getVapidPublicKey error: ' . $e->getMessage());
+
+            return response()->json([
+                'error' => $e->getMessage(),
+                'at' => basename($e->getFile()) . ':' . $e->getLine(),
+            ], 500);
+        }
     }
 
     // Web Push: simpan subscription browser untuk kode pesanan
